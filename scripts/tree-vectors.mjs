@@ -1,0 +1,6 @@
+// Writes the web app's own roots and paths into a Solidity file, so the contract itself is tested against them.
+import fs from 'fs'; import { createHash } from 'crypto'; import { tree } from '../web/lib/set.ts'; import { AbiCoder, getBytes } from 'ethers';
+const list = n => Array.from({ length: n }, (_, i) => ({ name: `part${i}.txt`, size: 1, sha256: createHash('sha256').update(getBytes(AbiCoder.defaultAbiCoder().encode(['string', 'uint256'], ['content', i]))).digest('hex') }));
+let o = '// SPDX-License-Identifier: MIT\n// Made by scripts/tree-vectors.mjs from web/lib/set.ts. Do not edit.\npragma solidity 0.8.36;\n\nlibrary TreeVectors {\n    function root(uint256 n) internal pure returns (bytes32) {\n', q = '    function path(uint256 n, uint256 i) internal pure returns (bytes32[] memory p) {\n';
+for (const n of [1, 2, 3, 5, 6, 7]) { const t = tree(list(n)); o += `        if (n == ${n}) return ${t.root};\n`; for (let i = 0; i < n; i++) { const p = t.path(i); q += `        if (n == ${n} && i == ${i}) { p = new bytes32[](${p.length}); ${p.map((x, k) => `p[${k}] = ${x};`).join(' ')} return p; }\n`; } }
+fs.writeFileSync(new URL('../test/TreeVectors.sol', import.meta.url), o + '        revert();\n    }\n\n' + q + '        revert();\n    }\n}\n');

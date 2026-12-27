@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+node_modules/
+artifacts/
+cache/
+.mut/
+.next/
+*.log
+.DS_Store
+# Private notes, first drafts and the separate repository with the test files
+PLAN.md
+old-scripts/
+designs/
+site-files/
+*.zip
+docs/LAUNCH_POST.md

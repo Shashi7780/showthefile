@@ -1,0 +1,38 @@
+// Server only: the one place that uses the Primus app secret.
+import { createRequire } from 'module';
+import { sleep, type Fund, type Site } from './chain.ts';
+import { tree, type Piece } from './set.ts';
+let kit: Promise<any> | undefined, line: Promise<unknown> = Promise.resolve(), waiting = 0, lastEnd = 0;
+export const busy = () => waiting >= 4;
+async function start() {
+  const id = process.env.PRIMUS_APP_ID, secret = process.env.PRIMUS_APP_SECRET;
+  if (!id || !secret) throw new Error('setup');
+  const { PrimusCoreTLS } = createRequire(import.meta.url)('@primuslabs/zktls-core-sdk'), z = new PrimusCoreTLS();
+  // The hub sometimes shows a secret without its first zero.
+  await z.init(id, /^0x[0-9a-f]{63}$/i.test(secret) ? '0x0' + secret.slice(2) : secret, 'wasm');
+  return z;
+}
+export type Proof = { timestampMs: number; signature: string; sha256: string };
+/** Primus signs the file's fingerprint only. Its kit makes one proof at a time and needs a short rest between two. */
+export async function prove(url: string, payee: string, tries = 2): Promise<Proof> {
+  waiting++;
+  const mine = line.then(async () => {
+    for (let i = 1; ; i++) try {
+      await sleep(Math.max(0, lastEnd + 4000 - Date.now()));
+      const z = await (kit ??= start().catch(e => { kit = undefined; throw e; }));
+      const r = z.generateRequestParams({ url, method: 'GET', header: {}, body: '' }, [{ keyName: 'piece', parseType: 'json', parsePath: '$' }], payee);
+      r.setAttMode({ algorithmType: 'proxytls' }); r.setAttConditions([[{ field: 'piece', op: 'SHA256' }]]);
+      const a = await z.startAttestation(r, 35_000);
+      return { timestampMs: Number(a.timestamp), signature: a.signatures[0] as string, sha256: String(JSON.parse(a.data)['SHA256($)']) };
+    } catch (e) { if (i >= tries || (e as Error)?.message === 'setup') throw e; } finally { lastEnd = Date.now(); }
+  });
+  line = mine.catch(() => {});
+  try { return await mine; } finally { waiting--; }
+}
+export type Answer = { name: string; sha256Hash: string; path: string[]; timestampMs: number; signature: string };
+/** The answer the contract wants for the check that is running. */
+export async function answer(f: Fund, s: Site, files: Piece[]): Promise<Answer> {
+  const p = files[s.piece], a = await prove(s.base + p.name, s.payee);
+  if (a.sha256 !== p.sha256) throw new Error('different');
+  return { name: p.name, sha256Hash: '0x' + p.sha256, path: tree(files).path(s.piece), timestampMs: a.timestampMs, signature: a.signature };
+}

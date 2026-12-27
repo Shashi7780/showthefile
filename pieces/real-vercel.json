@@ -1,0 +1,161 @@
+{
+ "k": "vercel",
+ "base": "https://showthefile-files.vercel.app/vercel/",
+ "steps": [
+  {
+   "n": "join",
+   "tx": "0xde9fb2bc295dbb81c1b3443227f4838a93066d4e8a281b760f0735006c105aa1",
+   "gas": 255027
+  },
+  {
+   "n": "approve",
+   "tx": "0x018ea1571eb0a83a3eede9fc849c6e1e331a4574f522d605194a26c622207bfd",
+   "gas": 55162
+  },
+  {
+   "n": "start",
+   "tx": "0xa5852b3e80918aa8538a148d2b41fee21ee0504c398907fd028e86d65a03352a",
+   "gas": 53271
+  },
+  {
+   "n": "prove and pay",
+   "tx": "0x6f310102e578e8d37abf26fa02dafcc9f190f8e1f639064e9e4f7932dd2360f5",
+   "gas": 109257
+  }
+ ],
+ "proofs": {
+  "trial": {
+   "recipient": "0xF922AEBeD37f9D240F0DFC782460f09aF6F9ADB6",
+   "request": {
+    "url": "https://showthefile-files.vercel.app/vercel/rfc30.txt",
+    "header": "",
+    "method": "GET",
+    "body": ""
+   },
+   "reponseResolve": [
+    {
+     "keyName": "piece",
+     "parseType": "",
+     "parsePath": "$"
+    }
+   ],
+   "data": "{\"SHA256($)\":\"66d4d8f152ec3a785679e1e411ed81f29e97c95a65d6464bf0d322d272e49d0d\"}",
+   "attConditions": "[{\"op\":\"SHA256\",\"field\":\"$\",\"reveal_id\":\"piece\"}]",
+   "timestamp": 1798378977612,
+   "additionParams": "{\"algorithmType\":\"proxytls\"}",
+   "attestors": [
+    {
+     "attestorAddr": "0x5ed3176045f68617b0958a61ac1868875c98c14d",
+     "url": "https://primuslabs.xyz"
+    }
+   ],
+   "signatures": [
+    "0xacf8ad0847e5bc7b8eaeb5b46b5ae6a0cb574184cb594f4c1a22cf330428f5ff428aa63f05453090472abfce849b8f1974c0ce8bc6dd3256b14878cd1bbfa3021c"
+   ]
+  },
+  "wallet": {
+   "recipient": "0xF922AEBeD37f9D240F0DFC782460f09aF6F9ADB6",
+   "request": {
+    "url": "https://showthefile-files.vercel.app/vercel/mirror-wallet.txt",
+    "header": "",
+    "method": "GET",
+    "body": ""
+   },
+   "reponseResolve": [
+    {
+     "keyName": "piece",
+     "parseType": "",
+     "parsePath": "$"
+    }
+   ],
+   "data": "{\"SHA256($)\":\"82d5692674c0be15a335f84aeda7cc6e0e655fe0dc5a2512719f3be98b9a5d05\"}",
+   "attConditions": "[{\"op\":\"SHA256\",\"field\":\"$\",\"reveal_id\":\"piece\"}]",
+   "timestamp": 1798378989303,
+   "additionParams": "{\"algorithmType\":\"proxytls\"}",
+   "attestors": [
+    {
+     "attestorAddr": "0x5ed3176045f68617b0958a61ac1868875c98c14d",
+     "url": "https://primuslabs.xyz"
+    }
+   ],
+   "signatures": [
+    "0xe0762f605bc02d9737c52577f387ae90ff289abf7abcfec347da566ec666d295257e445957c63215cb44345416d5a066d204a20a767e70c5b2401b0a5992b1171c"
+   ]
+  },
+  "piece": {
+   "recipient": "0xF922AEBeD37f9D240F0DFC782460f09aF6F9ADB6",
+   "request": {
+    "url": "https://showthefile-files.vercel.app/vercel/rfc27.txt",
+    "header": "",
+    "method": "GET",
+    "body": ""
+   },
+   "reponseResolve": [
+    {
+     "keyName": "piece",
+     "parseType": "",
+     "parsePath": "$"
+    }
+   ],
+   "data": "{\"SHA256($)\":\"3087c73c4ead8647a7df0b5578d73793fba3ba82644ba1d2e17f5adf1e942cb1\"}",
+   "attConditions": "[{\"op\":\"SHA256\",\"field\":\"$\",\"reveal_id\":\"piece\"}]",
+   "timestamp": 1798379101803,
+   "additionParams": "{\"algorithmType\":\"proxytls\"}",
+   "attestors": [
+    {
+     "attestorAddr": "0x5ed3176045f68617b0958a61ac1868875c98c14d",
+     "url": "https://primuslabs.xyz"
+    }
+   ],
+   "signatures": [
+    "0x3125ddceaf5af6f06fccfce7fdde2c9c4e6df48c1cfdbb4c3fb309cd4fc00bb931a352b5c4f625bc09a2334e5706b06f8ce679983312b699524dc3f9ebbea2341b"
+   ]
+  },
+  "otherSite": {
+   "recipient": "0xF922AEBeD37f9D240F0DFC782460f09aF6F9ADB6",
+   "request": {
+    "url": "https://shashi7780.github.io/showthefile-files/pages/rfc27.txt",
+    "header": "",
+    "method": "GET",
+    "body": ""
+   },
+   "reponseResolve": [
+    {
+     "keyName": "piece",
+     "parseType": "",
+     "parsePath": "$"
+    }
+   ],
+   "data": "{\"SHA256($)\":\"3087c73c4ead8647a7df0b5578d73793fba3ba82644ba1d2e17f5adf1e942cb1\"}",
+   "attConditions": "[{\"op\":\"SHA256\",\"field\":\"$\",\"reveal_id\":\"piece\"}]",
+   "timestamp": 1798379117361,
+   "additionParams": "{\"algorithmType\":\"proxytls\"}",
+   "attestors": [
+    {
+     "attestorAddr": "0x5ed3176045f68617b0958a61ac1868875c98c14d",
+     "url": "https://primuslabs.xyz"
+    }
+   ],
+   "signatures": [
+    "0xc25bd99116b75b3d17e0d5c03b1a06806efc36e2f7f1a3ad949d672b4d1d12d63f6f1b1879db3fe2e698040dc907ae9e38fc96d06d0f80486a7ba870a4acc4f61b"
+   ]
+  }
+ },
+ "refused": [
+  {
+   "n": "claiming another piece",
+   "why": "WrongPiece"
+  },
+  {
+   "n": "the trial proof from before the check",
+   "why": "OutsideWindow"
+  },
+  {
+   "n": "the same piece from the other website",
+   "why": "NotSignedByPrimus"
+  }
+ ],
+ "site": 2,
+ "piece": "rfc27.txt",
+ "primusMs": 10685
+}

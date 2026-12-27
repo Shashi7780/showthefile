@@ -1,0 +1,1 @@
+export const Note = ({ note }: { note: { text: string; bad?: boolean; good?: boolean } | null }) => <p role="status" className={note ? (note.bad ? 'problem' : note.good ? 'good' : '') : 'none'}>{note?.text}</p>;

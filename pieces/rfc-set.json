@@ -1,0 +1,57 @@
+{
+ "source": "https://www.rfc-editor.org/rfc/",
+ "hosts": {
+  "ripe": "https://ftp.ripe.net/rfc/",
+  "funet": "https://ftp.funet.fi/pub/doc/rfc/"
+ },
+ "pieces": [
+  {
+   "name": "rfc3.txt",
+   "status": 200,
+   "size": 2670,
+   "sha256": "fc6b8d93a449fe48d21d5519632b79f4d40a08077e134ed2bd529595485040bd"
+  },
+  {
+   "name": "rfc6.txt",
+   "status": 200,
+   "size": 1776,
+   "sha256": "4b0f9cfe85c725af6c86eb1fa1fa1d8634146d2bbb9d2e45ab9958b28938fd14"
+  },
+  {
+   "name": "rfc10.txt",
+   "status": 200,
+   "size": 4510,
+   "sha256": "3fd9694cf3fba6f2576b17b4945605215a2fda4b7319d6c1ac60de555e4e4220"
+  },
+  {
+   "name": "rfc16.txt",
+   "status": 200,
+   "size": 682,
+   "sha256": "48de931d1ce8fd67d57e0254d8b62b039338d20802f3cd4a4ee0d04e73007f91"
+  },
+  {
+   "name": "rfc24.txt",
+   "status": 200,
+   "size": 4765,
+   "sha256": "2a2bf76ad47fed978f2670d00f766b246ba4cb44dd930277cbaf0ab906eab2fe"
+  },
+  {
+   "name": "rfc27.txt",
+   "status": 200,
+   "size": 4805,
+   "sha256": "3087c73c4ead8647a7df0b5578d73793fba3ba82644ba1d2e17f5adf1e942cb1"
+  },
+  {
+   "name": "rfc28.txt",
+   "status": 200,
+   "size": 680,
+   "sha256": "053444850402e09a29f61265d9cbfc4b2d8500024434cb66e54b7897c3666020"
+  },
+  {
+   "name": "rfc30.txt",
+   "status": 200,
+   "size": 5214,
+   "sha256": "66d4d8f152ec3a785679e1e411ed81f29e97c95a65d6464bf0d322d272e49d0d"
+  }
+ ]
+}
