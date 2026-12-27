@@ -1,4 +1,4 @@
-// Real testnet, real Primus, through the pages, with test wallets. node tests/e2e/real.mjs open|host|check|collect [base]
+// Real testnet, real Primus, through the pages, with test wallets. node tests/e2e/real.mjs open|host|approve|check|collect [base]
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { execFileSync } from 'child_process'; import { createHash } from 'crypto';
 import { OTHER, check, ethers, face, finish, fund, launch, mined, payee, push, rpcs, sleep, wallet } from './lib.mjs';
 const [what, B = 'http://localhost:4340'] = process.argv.slice(2), b = await launch(), ctx = await b.newContext({ acceptDownloads: true, viewport: { width: 1100, height: 900 } }), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'stf-'));
@@ -22,13 +22,12 @@ if (what === 'host') {
   await g.fill('#url', 'https://shashi7780.github.io/showthefile-files/vercel/'); await g.getByRole('button', { name: 'Check my website' }).click(); await g.getByRole('alert').filter({ hasText: 'not right yet' }).waitFor({ timeout: 40000 }); check('a wrong folder is explained file by file', await g.getByRole('alert').getByText('mirror-wallet.txt').count() === 1, (await g.getByRole('alert').filter({ hasText: 'not right' }).innerText()).split('\n')[0]);
   await g.fill('#url', 'shashi7780.github.io/showthefile-files/pages/index.html'); await g.getByText('We will check https://shashi7780.github.io/showthefile-files/pages/').waitFor(); const [r] = await Promise.all([g.waitForResponse(r => r.url().endsWith('/api/join') && r.status() !== 409, { timeout: 100000 }), g.getByRole('button', { name: 'Check my website' }).click()]), j = await r.json();
   check('Primus proved the wallet file through the page', /^0x[0-9a-f]{130}$/.test(j.signature), JSON.stringify({ status: r.status(), error: j.error }));
-  // This website is in the fund already. Ask the real contract, with only that one record blanked, if it would take this proof.
-  const data = face.encodeFunctionData('join', [4, j.base, j.payee, j.lineEnd, j.timestampMs, j.signature]), call = o => rpcs[0].send('eth_call', [{ from: OTHER.address, to: fund.target, data }, 'latest', ...o]);
-  const key = ethers.keccak256(ethers.AbiCoder.defaultAbiCoder().encode(['uint256', 'string'], [4, j.base])); let ok = '';
-  for (let s = 0; s < 12 && !(ok && BigInt(ok) > 4n); s++) { const slot = ethers.keccak256(ethers.AbiCoder.defaultAbiCoder().encode(['bytes32', 'uint256'], [key, s])); try { ok = await call([{ [fund.target]: { stateDiff: { [slot]: ethers.ZeroHash } } }]); } catch { /* not this slot */ } }
-  check('the live contract would accept it as a new website', !!ok && BigInt(ok) > 4n, ok ? 'as website ' + BigInt(ok) : 'refused');
+  const data = face.encodeFunctionData('join', [4, j.base, j.payee, j.lineEnd, j.timestampMs, j.signature]), next = await fund.siteCount() + 1n; check('the live contract would take it as the next website', BigInt(await rpcs[0].call({ from: OTHER.address, to: fund.target, data })) === next, 'website ' + next);
   const forged = face.encodeFunctionData('join', [4, j.base, OTHER.address, j.lineEnd, j.timestampMs, j.signature]); check('the same proof with my own wallet is refused', await rpcs[0].call({ from: OTHER.address, to: fund.target, data: forged }).then(() => false, e => face.parseError(e.data)?.name === 'NotSignedByPrimus'));
-  await g.getByRole('button', { name: 'Connect Test Wallet' }).click(); await g.getByRole('button', { name: 'Join the fund' }).click(); await g.getByText('You joined.').waitFor({ timeout: 60000 }); check('joined again from the page, with the same wallet', (await fund.sites(await fund.siteAt(ethers.keccak256(ethers.AbiCoder.defaultAbiCoder().encode(['uint256', 'string'], [4, j.base]))))).joinedMs === BigInt(j.timestampMs), p.sent[0].h);
+  await g.getByRole('button', { name: 'Connect Test Wallet' }).click(); await g.getByRole('button', { name: 'Join the fund' }).click(); await g.getByText('You joined.').waitFor({ timeout: 60000 }); check('joined for the first time from the page', (await fund.sites(await fund.siteAt(ethers.keccak256(ethers.AbiCoder.defaultAbiCoder().encode(['uint256', 'string'], [4, j.base]))))).joinedMs === BigInt(j.timestampMs), p.sent[0].h);
+}
+if (what === 'approve') {
+  const [g, p] = await page('/f/4', OTHER); await g.getByRole('button', { name: 'Connect Test Wallet' }).first().click(); await g.getByRole('button', { name: 'Approve' }).first().click(); await g.getByText('Its draws start now.').waitFor({ timeout: 60000 }); check('the owner approved a waiting website from the page', (await fund.sites(p.sent[0].args[0])).approved, p.sent[0].h);
 }
 if (what === 'check') {
   const [g, p] = await page('/f/1', OTHER); await g.getByText('does not start checks by itself').waitFor({ timeout: 30000 }); const c = g.getByRole('button', { name: 'Connect Test Wallet' }); await c.first().click();
