@@ -34,3 +34,4 @@ The server reads websites that strangers name. So it accepts only https addresse
 - Limits on tries, and the rule of one watcher round at a time, are kept in memory. On hosts that run several copies, two rounds could collide and waste a little gas.
 - Joining spends two Primus proofs. Someone could repeat it with a website that already qualifies.
 - Records older than an hour come from a slow free server, about 15 seconds.
+- `npm audit` reports `elliptic`, which comes with the Primus kit's old ethers 5, and `zod` in Hardhat, which is used only for building and testing. Our own code signs with ethers 6.

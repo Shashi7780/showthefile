@@ -1,12 +1,12 @@
 // Looks, accessibility, and the buttons we cannot press for real without spoiling the live fund (their transactions are recorded, not sent).
 import fs from 'fs'; import path from 'path'; import { OTHER, axe, check, face, finish, here, launch, wallet } from './lib.mjs';
-const B = process.argv[2] ?? 'http://localhost:4341', b = await launch(), out = path.join(here, 'shots'); fs.mkdirSync(out, { recursive: true });
+const B = process.argv[2] ?? 'http://localhost:4340', b = await launch(), out = path.join(here, 'shots'); fs.mkdirSync(out, { recursive: true });
 const real = await (await fetch(B + '/api/fund?id=1')).json(), now = Math.floor(Date.now() / 1000), A = OTHER.address;
 const site = (id, o) => ({ ...real.sites[0], id, base: `https://site${id}.example.org/files/`, payee: '0x' + String(id).repeat(40).slice(0, 40), open: false, ...o });
 const mock = { ...real, watch: 'off', fund: { ...real.fund, owner: A }, sites: [real.sites[0], site(3, { approved: false, passed: 0, startedAt: 0 }), site(4, { open: true, startedAt: now - 60 }), site(5, { open: true, startedAt: now - 2000 }), site(6, { left: true })] };
 const errs = [], see = async (name, url, w, h, prep, view) => { const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }), plan = await wallet(ctx, OTHER, { fake: true }), g = await ctx.newPage(); g.on('pageerror', e => errs.push(name + ' ' + e.message));
   if (view) { await ctx.route('**/api/fund?*', r => r.fulfill({ json: view })); }
-  await g.goto(B + url); if (/^\/(f\/1)?$/.test(url)) await g.waitForSelector('.key', { timeout: 40000 }).then(() => g.waitForSelector('.t i', { timeout: 40000 })); else await g.waitForTimeout(1200);
+  await g.goto(B + url); if (url === '/f/1') await g.waitForSelector('.key', { timeout: 40000 }).then(() => g.waitForSelector('.t i', { timeout: 40000 })); else await g.waitForTimeout(url === '/' ? 5000 : 1200);
   await prep?.(g, plan); await g.addScriptTag({ path: axe }).catch(() => {}); const a = await g.evaluate(async () => { const r = await window.axe?.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }); return r ? r.violations.map(v => v.id + ': ' + v.nodes.slice(0, 2).map(n => n.html.slice(0, 110)).join(' ; ')) : ['axe did not load']; });
   const wide = await g.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); await g.screenshot({ path: path.join(out, name + '.png'), fullPage: true }); check(name, !a.length && wide <= 0, a.length || wide > 0 ? [...a, 'too wide by ' + wide].join(' | ') : ''); await ctx.close(); return plan; };
 const jobs = [];

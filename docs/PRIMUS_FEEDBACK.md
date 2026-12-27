@@ -26,3 +26,4 @@ From building on BNB testnet with `@primuslabs/zktls-core-sdk` 0.3.9 in December
 3. Allow code 206, so one part of a big file can be proved.
 4. Sign the request headers, or say clearly that they are not signed. A contract cannot see what else was sent.
 5. Publish which key signs App ID proofs on each network, and how a change would be announced.
+6. Move the kit off ethers 5. It brings in an `elliptic` version that `npm audit` reports.

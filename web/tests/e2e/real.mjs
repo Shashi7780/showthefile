@@ -1,7 +1,7 @@
 // Real testnet, real Primus, through the pages, with test wallets. node tests/e2e/real.mjs open|host|check|collect [base]
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { execFileSync } from 'child_process'; import { createHash } from 'crypto';
 import { OTHER, check, ethers, face, finish, fund, launch, mined, payee, push, rpcs, sleep, wallet } from './lib.mjs';
-const [what, B = 'http://localhost:4341'] = process.argv.slice(2), b = await launch(), ctx = await b.newContext({ acceptDownloads: true, viewport: { width: 1100, height: 900 } }), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'stf-'));
+const [what, B = 'http://localhost:4340'] = process.argv.slice(2), b = await launch(), ctx = await b.newContext({ acceptDownloads: true, viewport: { width: 1100, height: 900 } }), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'stf-'));
 const errors = []; const page = async (u, w, plan) => { const p = await wallet(ctx, w, plan), g = await ctx.newPage(); g.on('pageerror', e => errors.push(e.message)); g.on('console', m => m.type() === 'error' && !/40[49]|status of 4/.test(m.text()) && errors.push(m.text())); await g.goto(B + u); return [g, p]; };
 const unzip = f => JSON.parse(execFileSync('python', ['-I', '-c', 'import zipfile,json,sys,hashlib;z=zipfile.ZipFile(sys.argv[1]);print(json.dumps({n:[hashlib.sha256(z.read(n)).hexdigest(),z.read(n).decode("latin1") if n.startswith("mirror") else ""] for n in z.namelist()}))', f]));
 const sha = s => createHash('sha256').update(s).digest('hex');
