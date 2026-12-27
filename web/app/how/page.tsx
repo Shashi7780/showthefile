@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { EXPLORER, FUND } from '@/lib/chain';
+import { EXPLORER, FUND, HOME } from '@/lib/chain';
 export const metadata = { title: 'How it works' };
 export default function Page() {
   return <><div className="w head"><h1>How it works</h1><p className="thin">Important files vanish when the one website that has them closes. ShowTheFile pays ordinary websites to serve them, and pays only when they really did.</p></div>
@@ -20,5 +20,5 @@ export default function Page() {
       <li>Whoever makes a block could influence a draw. That is fine for test money, not for large sums.</li>
       <li>Nobody outside the project has audited the contract. It runs on a test network only.</li>
     </ul></div>
-    <div className="w sec"><h2>Check it yourself</h2><p className="thin">All payments are in <a href={`${EXPLORER}/address/${FUND}`}>the contract’s public record</a>. Old draws can be worked out by anyone from old block hashes. <Link href="/f/3">See our test fund</Link></p></div></>;
+    <div className="w sec"><h2>Check it yourself</h2><p className="thin">All payments are in <a href={`${EXPLORER}/address/${FUND}`}>the contract’s public record</a>. Old draws can be worked out by anyone from old block hashes. <Link href={`/f/${HOME}`}>See our test fund</Link></p></div></>;
 }

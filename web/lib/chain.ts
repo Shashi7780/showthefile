@@ -4,7 +4,7 @@ export const CHAIN_ID = 97, DRAW_EVERY = 200, SEND_TIME = 300;
 export const FUND = (process.env.NEXT_PUBLIC_FUND_ADDRESS || '0x9DdF84Bd3DC6f657538004C6fe35E9b90d3a539A') as string;
 export const FUND_BLOCK = 150_924_000; // just before it was made
 /** The fund on the front page. */
-export const HOME = Number(process.env.NEXT_PUBLIC_HOME_FUND || 3);
+export const HOME = Number(process.env.NEXT_PUBLIC_HOME_FUND || 4);
 const OURS = ['0x615cdAcA2C2Cd2BFfBb23cbd8DEbca975D8822cE', '0x8F41046d7d18347cd40CA048bFd50F470350c7a9', '0x917D0559852eBFDe77928f88CDE9fD9450c78B73', '0xF922AEBeD37f9D240F0DFC782460f09aF6F9ADB6'];
 /** Our own test wallets, so the pages can say which funds and websites are ours. */
 export const ours = (wallet: string) => OURS.includes(wallet);

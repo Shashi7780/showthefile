@@ -1,10 +1,10 @@
 // Server only. Starts checks that chance has chosen, gets them proved, and clears the ones that ran out of time.
 // It can only do what anyone can do. Its wallet pays the network fee and can never receive a website's money.
 import { Contract, Transaction, Wallet, type TransactionReceipt } from 'ethers';
-import { FUND, SEND_TIME, block, drawOf, face, latestDraw, providers, read, revertName, sleep } from './chain.ts';
+import { FUND, HOME, SEND_TIME, block, drawOf, face, latestDraw, providers, read, revertName, sleep } from './chain.ts';
 import { getView } from './fetch.ts';
 import { answer } from './prove.ts';
-export const watched = () => (process.env.WATCH_FUNDS || '3').split(',').map(Number).filter(n => n > 0).slice(0, 10);
+export const watched = () => (process.env.WATCH_FUNDS || String(HOME)).split(',').map(Number).filter(n => n > 0).slice(0, 10);
 export type Did = { site: number; did: string; tx?: string };
 let running: Promise<{ did: Did[]; state: string }> | undefined, lastAt = 0, lastState = 'new';
 export const watchState = () => ({ state: process.env.WATCH_KEY ? lastState : 'off', at: lastAt });

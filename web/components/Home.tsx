@@ -6,7 +6,7 @@ import { api, say } from '@/lib/flow';
 import { bnb, day, often } from '@/lib/words';
 import { Tape } from './Tape';
 import { useFund } from './useFund';
-export const title = (id: number) => id === 3 ? 'Early internet notes' : id === 1 ? 'Early internet notes, first test' : `Fund ${id}`;
+export const title = (id: number) => id === 4 ? 'Early internet notes' : id === 1 ? 'Early internet notes, first test' : id === 3 ? 'Early internet notes, once an hour' : `Fund ${id}`;
 export function Home() {
   const { view, problem } = useFund(HOME), [list, setList] = useState<{ count: number; funds: Fund[] } | null>(null), [bad, setBad] = useState('');
   useEffect(() => { api<{ count: number; funds: Fund[] }>('/api/funds').then(setList).catch(e => setBad(say(e))); }, []);
