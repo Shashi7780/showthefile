@@ -41,7 +41,7 @@ async function round(ends: number) {
       await safe(s.id, async () => {
         const now = Date.now() / 1000;
         if (now > startedAt + t.window + SEND_TIME) did.push({ site: s.id, did: 'not proved', tx: (await push(w, 'clear', [s.id])).hash });
-        else if (!none && now <= startedAt + t.window) did.push({ site: s.id, did: 'passed', tx: (await push(w, 'prove', [s.id, await answer(v.fund, { ...s, piece }, v.files!)])).hash });
+        else if (!none && now <= startedAt + t.window) did.push({ site: s.id, did: 'passed', tx: (await push(w, 'prove', [s.id, await answer(v.fund, { ...s, piece, startedAt }, v.files!)])).hash });
       });
     }
   }
