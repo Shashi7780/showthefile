@@ -14,5 +14,5 @@ export async function POST(req: NextRequest) {
   if (!v.files) return fail('list', 409);
   if (full()) return fail('full', 503);
   if (busy()) return fail('busy', 503);
-  try { return NextResponse.json(await answer(v.fund, s, v.files)); } catch (e) { const m = (e as Error)?.message; return fail(m === 'setup' || m === 'different' ? m : 'primus', m === 'different' ? 409 : 502); }
+  try { return NextResponse.json(await answer(v.fund, s, v.files)); } catch (e) { const m = (e as Error)?.message; return fail(m === 'setup' || m === 'different' || m === 'quota' ? m : 'primus', m === 'different' ? 409 : 502); }
 }

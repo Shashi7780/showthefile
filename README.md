@@ -4,6 +4,10 @@
 
 Important files vanish when the one website that has them closes. With ShowTheFile, anyone can put money behind a set of files, and any website that can host plain files can earn it. The website needs no special software.
 
+**Live: [showthefile-app.vercel.app](https://showthefile-app.vercel.app)** · [Overview (PDF)](docs/ShowTheFile-overview.pdf)
+
+**Checks are paused since 27 December 2026.** Our Primus App ID has used its 100 free proofs. You can look at the tape and the transactions, but nothing new can be proved until Primus gives the app more.
+
 Built with **Primus zkTLS** on BNB testnet. Not audited. The money is not real.
 
 ## How it works
@@ -54,7 +58,7 @@ npm start                # http://localhost:4340
 npm test                 # reads the public test network
 ```
 
-The pages work without any keys, but new proofs need a Primus App ID and secret from the [Primus Developer Hub](https://dev.primuslabs.xyz). To start checks when no page is open, run `npm run watch` next to the app, on a computer that stays on. A proof takes 7 to 10 seconds of processor time, too much for a small free host.
+The pages work without any keys, but new proofs need a Primus App ID and secret from the [Primus Developer Hub](https://dev.primuslabs.xyz). To start checks when no page is open, run `npm run watch` next to the app, on a computer that stays on. A proof takes 7 to 10 seconds of processor time, too much for a small free host. Each App ID has [100 free proofs](https://docs.primuslabs.xyz/enterprise/zk-tls-sdk/overview/). With no proofs left, the watcher starts no checks, so no fees are wasted.
 
 ## Similar projects
 

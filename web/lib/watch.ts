@@ -3,7 +3,7 @@
 import { Contract, Transaction, Wallet, type TransactionReceipt } from 'ethers';
 import { FUND, HOME, SEND_TIME, block, drawOf, face, latestDraw, providers, read, revertName, sleep } from './chain.ts';
 import { getView } from './fetch.ts';
-import { answer } from './prove.ts';
+import { answer, noProofsLeft } from './prove.ts';
 export const watched = () => (process.env.WATCH_FUNDS || String(HOME)).split(',').map(Number).filter(n => n > 0).slice(0, 10);
 export type Did = { site: number; did: string; tx?: string };
 let running: Promise<{ did: Did[]; state: string }> | undefined, lastAt = 0, lastState = 'new';
@@ -22,14 +22,14 @@ async function push(w: Wallet, name: string, args: unknown[]): Promise<Transacti
 }
 async function round(ends: number) {
   const did: Did[] = [], key = process.env.WATCH_KEY; if (!key) return { did, state: 'off' };
-  const w = new Wallet(key, providers[0]); let state = 'watching';
+  const w = new Wallet(key, providers[0]); const none = await noProofsLeft(); let state = none ? 'quota' : 'watching';
   for (const id of watched()) {
     const v = await getView(id, 0); if (!v?.files) continue;
     const t = v.fund.terms, open = v.sites.filter(s => s.open).map(s => ({ s, piece: s.piece, startedAt: s.startedAt }));
     const safe = async (site: number, what: () => Promise<void>) => { try { await what(); } catch (e) { did.push({ site, did: 'stopped: ' + (revertName(e) ?? String((e as Error)?.message ?? 'Primus').slice(0, 60)) }); } };
     // First start everything that is chosen: a draw lasts about 90 seconds. Proving comes after, because it has minutes.
     for (const s of v.sites.filter(s => s.approved && !s.open && !s.left && s.passed < t.limit)) await safe(s.id, async () => {
-      if (Date.now() / 1000 >= t.endsAt || BigInt(v.fund.left) < BigInt(t.pay)) return;
+      if (none || Date.now() / 1000 >= t.endsAt || BigInt(v.fund.left) < BigInt(t.pay)) return;
       const n = latestDraw(await read(p => p.getBlockNumber())); if (n <= s.lastBlock || !drawOf((await block(n)).hash, s.id, t).yes) return;
       if (await read(p => p.getBalance(w.address)) < LOW) { state = 'empty'; return; }
       const m = await push(w, 'start', [s.id, n]); did.push({ site: s.id, did: 'started', tx: m.hash });
@@ -41,7 +41,7 @@ async function round(ends: number) {
       await safe(s.id, async () => {
         const now = Date.now() / 1000;
         if (now > startedAt + t.window + SEND_TIME) did.push({ site: s.id, did: 'not proved', tx: (await push(w, 'clear', [s.id])).hash });
-        else if (now <= startedAt + t.window) did.push({ site: s.id, did: 'passed', tx: (await push(w, 'prove', [s.id, await answer(v.fund, { ...s, piece }, v.files!)])).hash });
+        else if (!none && now <= startedAt + t.window) did.push({ site: s.id, did: 'passed', tx: (await push(w, 'prove', [s.id, await answer(v.fund, { ...s, piece }, v.files!)])).hash });
       });
     }
   }

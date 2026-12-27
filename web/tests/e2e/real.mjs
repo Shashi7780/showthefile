@@ -1,4 +1,4 @@
-// Real testnet, real Primus, through the pages, with test wallets. node tests/e2e/real.mjs open|host|approve|check|collect [base]
+// Real testnet, real Primus, through the pages, with test wallets. node tests/e2e/real.mjs open|host|approve|check|clear|collect [base]
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { execFileSync } from 'child_process'; import { createHash } from 'crypto';
 import { OTHER, check, ethers, face, finish, fund, launch, mined, payee, push, rpcs, sleep, wallet } from './lib.mjs';
 const [what, B = 'http://localhost:4340'] = process.argv.slice(2), b = await launch(), ctx = await b.newContext({ acceptDownloads: true, viewport: { width: 1100, height: 900 } }), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'stf-'));
@@ -34,6 +34,10 @@ if (what === 'check') {
   const s = g.getByRole('button', { name: /^Start the check of/ }).first(); let done = false;
   for (let k = 0; k < 3 && !done; k++) { await s.waitFor({ timeout: 100000 }); await s.click(); const t = await g.getByText(/The payment is credited to its wallet|That draw is over|not possible right now|could not read/).first(); await t.waitFor({ timeout: 100000 }); const x = await t.innerText(); done = /credited/.test(x); console.log(x); }
   check('a visitor started and proved a check with their own wallet', done, p.sent.map(x => x.name + ' ' + x.h).join(' '));
+}
+if (what === 'clear') {
+  const [g, p] = await page('/f/1', OTHER); await g.getByRole('button', { name: 'Connect Test Wallet' }).first().click(); const s = g.getByRole('button', { name: /^Clear the late check of/ });
+  for (await s.first().waitFor({ timeout: 40000 }); await s.count();) { const n = p.sent.length; await s.first().click(); await g.getByText('Cleared.').waitFor({ timeout: 60000 }); check('a late check was cleared', !(await fund.sites(p.sent[n].args[0])).open, p.sent[n].h); await sleep(2500); }
 }
 if (what === 'collect') {
   const w = payee('pages'), o = await fund.owed(w.address), gas = await rpcs[0].getBalance(w.address); if (gas < 20_000_000_000_000n) await mined(await push(OTHER, { to: w.address, value: 30_000_000_000_000n }));

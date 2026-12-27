@@ -33,6 +33,7 @@ The server reads websites that strangers name. So it accepts only https addresse
 **Known weak spots**
 - Limits on tries, and the rule of one watcher round at a time, are kept in memory. On hosts that run several copies, two rounds could collide and waste a little gas.
 - One Primus proof takes 7 to 10 seconds of processor time on our computer. So the watcher should not run on a small free host, and each copy on Vercel makes at most 40 proofs a day.
+- Every check needs a Primus proof, and an App ID has 100 for free. The server asks Primus how many are left and pauses at zero. Fund 4 with two websites would need about 190 a day.
 - Joining spends two proofs. A website that already joined cannot be used to repeat it, but someone with their own copy of the files could, within the limits.
 - Records older than an hour come from a slow free server, about 15 seconds.
 - `npm audit` reports `elliptic`, which comes with the Primus kit's old ethers 5, and `zod` in Hardhat, which is used only for building and testing. Our own code signs with ethers 6.

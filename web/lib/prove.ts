@@ -8,6 +8,17 @@ export const busy = () => waiting >= 4;
 // so there each running copy makes at most 40 a day. PROOFS_PER_DAY changes that. 0 means no limit.
 const MOST = Number(process.env.PROOFS_PER_DAY ?? (process.env.VERCEL ? 40 : 0)); let made: number[] = [];
 export const full = () => { made = made.filter(t => Date.now() - t < 86_400_000); return MOST > 0 && made.length >= MOST; };
+/** Primus gives each App ID a number of proofs, 100 for free. True only when Primus says that none are left. */
+let asked: { at: number; none: Promise<boolean> } | undefined;
+export function noProofsLeft() {
+  const appId = process.env.PRIMUS_APP_ID; if (!appId) return Promise.resolve(false);
+  if (!asked || Date.now() - asked.at > 60_000) {
+    const { getAppQuote } = createRequire(import.meta.url)('@primuslabs/zktls-core-sdk/dist/api');
+    asked = { at: Date.now(), none: Promise.race([getAppQuote({ appId }), sleep(4000)]).then((r: any) => r?.rc === 0 && !!r.result && !(Number(r.result.remainingQuota) > 0), () => false) };
+  }
+  return asked.none;
+}
+const spent = (e: any) => ['-1002003', '-1002004', '-1002005'].includes(String(e?.code));
 async function start() {
   const id = process.env.PRIMUS_APP_ID, secret = process.env.PRIMUS_APP_SECRET;
   if (!id || !secret) throw new Error('setup');
@@ -23,6 +34,7 @@ export async function prove(url: string, payee: string, tries = 2): Promise<Proo
   const mine = line.then(async () => {
     for (let i = 1; ; i++) try {
       if (full()) throw new Error('full');
+      if (await noProofsLeft()) throw new Error('quota');
       made.push(Date.now());
       await sleep(Math.max(0, lastEnd + 4000 - Date.now()));
       const z = await (kit ??= start().catch(e => { kit = undefined; throw e; }));
@@ -30,14 +42,20 @@ export async function prove(url: string, payee: string, tries = 2): Promise<Proo
       r.setAttMode({ algorithmType: 'proxytls' }); r.setAttConditions([[{ field: 'piece', op: 'SHA256' }]]);
       const a = await z.startAttestation(r, 35_000);
       return { timestampMs: Number(a.timestamp), signature: a.signatures[0] as string, sha256: String(JSON.parse(a.data)['SHA256($)']) };
-    } catch (e) { if (i >= tries || ['setup', 'full'].includes((e as Error)?.message)) throw e; } finally { lastEnd = Date.now(); }
+    } catch (e) { if (spent(e)) throw new Error('quota'); if (i >= tries || ['setup', 'full', 'quota'].includes((e as Error)?.message)) throw e; } finally { lastEnd = Date.now(); }
   });
   line = mine.catch(() => {});
   try { return await mine; } finally { waiting--; }
 }
 export type Answer = { name: string; sha256Hash: string; path: string[]; timestampMs: number; signature: string };
-/** The answer the contract wants for the check that is running. */
-export async function answer(f: Fund, s: Site, files: Piece[]): Promise<Answer> {
+const ready = new Map<string, Promise<Answer>>();
+/** The answer the contract wants for the check that is running. Asked again, it gives the same proof, so no proof is wasted. */
+export function answer(f: Fund, s: Site, files: Piece[]): Promise<Answer> {
+  const k = `${s.id} ${s.startedAt}`, had = ready.get(k); if (had) return had;
+  if (ready.size > 200) ready.clear();
+  const a = make(f, s, files); ready.set(k, a); a.catch(() => ready.delete(k)); return a;
+}
+async function make(f: Fund, s: Site, files: Piece[]): Promise<Answer> {
   const p = files[s.piece], a = await prove(s.base + p.name, s.payee);
   if (a.sha256 !== p.sha256) throw new Error('different');
   return { name: p.name, sha256Hash: '0x' + p.sha256, path: tree(files).path(s.piece), timestampMs: a.timestampMs, signature: a.signature };

@@ -4,7 +4,7 @@ import { getAddress, isAddress } from 'ethers';
 import { at, read, validId } from '@/lib/chain';
 import { getFile, getView, listOf, sha } from '@/lib/fetch';
 import { fail, guard } from '@/lib/guard';
-import { busy, full, prove } from '@/lib/prove';
+import { busy, full, noProofsLeft, prove } from '@/lib/prove';
 import { goodBase, WALLET_FILE } from '@/lib/set';
 export const maxDuration = 120;
 export async function POST(req: NextRequest) {
@@ -23,6 +23,7 @@ export async function POST(req: NextRequest) {
   let lineEnd = false; const seen = [await look(WALLET_FILE, x => { const t = x.toString('utf8'); lineEnd = t === text + '\n'; return lineEnd || t === text; })];
   for (let i = 0; i < files.length; i += 6) seen.push(...await Promise.all(files.slice(i, i + 6).map(p => look(p.name, x => sha(x) === p.sha256))));
   const wrong = seen.filter(s => s.state !== 'ok'); if (wrong.length) return NextResponse.json({ error: 'files', wrong, total: seen.length }, { status: 409 });
+  if (await noProofsLeft()) return fail('quota', 503);
   if (full()) return fail('full', 503);
   if (busy()) return fail('busy', 503);
   try {
@@ -30,5 +31,5 @@ export async function POST(req: NextRequest) {
     if (t.sha256 !== big.sha256) return fail('different', 409);
     const w = await prove(b.base + WALLET_FILE, payee);
     return NextResponse.json({ payee, base: b.base, lineEnd, timestampMs: w.timestampMs, signature: w.signature });
-  } catch (e) { return fail((e as Error)?.message === 'setup' ? 'setup' : 'primus', 502); }
+  } catch (e) { const m = (e as Error)?.message; return fail(m === 'setup' || m === 'quota' ? m : 'primus', 502); }
 }

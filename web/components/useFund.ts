@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { View } from '@/lib/fetch';
 import { api, say } from '@/lib/flow';
-export type Live = View & { watch: string };
+export type Live = View & { watch: string; paused?: boolean };
 export function useFund(id: number) {
   const [view, setView] = useState<Live | null>(null), [problem, setProblem] = useState(''), had = useRef(false);
   const load = useCallback(async (fresh = false) => { try { setView(await api<Live>(`/api/fund?id=${id}${fresh ? '&fresh' : ''}`)); had.current = true; setProblem(''); } catch (e) { if (!had.current) setProblem(say(e)); } }, [id]);

@@ -32,7 +32,7 @@ const SAY: Record<string, string> = {
   unknown: 'We lost sight of this transaction. It may still go through, so check your wallet before you try again.', offline: 'The connection was lost. Try again.', limit: 'Too many tries. Wait ten minutes, then try again.',
   busy: 'Primus is busy with other checks. Try again in a minute.', primus: 'Primus could not read this website just now. That can be Primus or the website. Try again in a minute.', setup: 'This server has no Primus account set up yet.',
   different: 'Primus read something else than the expected file. The website may change files on the way.', closed: 'There is no check running, or its time is over.', list: 'The file list for this fund was not found. Put mirror-files.json in the same folder.',
-  already: 'This website is already in the fund with this wallet. There is nothing left to do.', full: 'This server has made all its proofs for today. Try again tomorrow.',
+  already: 'This website is already in the fund with this wallet. There is nothing left to do.', quota: 'This app has no Primus proofs left, so nothing can be proved right now. Your files and wallet are fine.', full: 'This server has made all its proofs for today. Try again tomorrow.',
   missing: 'This fund does not exist.', ended: 'This fund has ended.', gone: 'No website is serving all the files right now. Ask the fund’s owner for the folder.', input: 'Something in the form is not right.',
 };
 const NO: Record<string, string> = {
