@@ -31,7 +31,7 @@ It holds the Primus secret and a small test wallet for network fees. It cannot m
 The server reads websites that strangers name. So it accepts only https addresses with a public host name, checks the network address at the moment it connects, follows no redirects, and stops at 20,000 bytes.
 
 **Known weak spots**
-- Limits on tries, and the rule of one watcher round at a time, are kept in memory. On hosts that run several copies, two rounds could collide and waste a little gas.
+- Limits on tries, and the rule of one watcher round at a time, are kept in memory. On hosts that run several copies, two rounds could collide and waste a little gas. On Vercel, 14 requests sent at the same moment were not limited, while requests sent one after another were.
 - One Primus proof takes 7 to 10 seconds of processor time on our computer. So the watcher should not run on a small free host, and each copy on Vercel makes at most 40 proofs a day.
 - Every check needs a Primus proof, and an App ID has 100 for free. The server asks Primus how many are left and pauses at zero. Fund 4 with two websites would need about 190 a day.
 - Joining spends two proofs. A website that already joined cannot be used to repeat it, but someone with their own copy of the files could, within the limits.
