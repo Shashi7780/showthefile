@@ -9,6 +9,7 @@ r=await post('/api/join',{fund:1,payee:W,base:'https://a.org/'},{...S,'sec-fetch
 r=await post('/api/proof',{site:1},{...S,'sec-fetch-site':'cross-site'});is('another website cannot use the proof route',r[0]===403,r);
 for(const base of['https://127.0.0.1/','https://localhost/','https://169.254.169.254/','http://a.org/','https://a.org:22/','https://a.org/../x/','https://[::1]/','https://a.org/?q=/','file:///etc/',{x:1},null]){r=await J({base});is('join refuses '+JSON.stringify(base),[400,409].includes(r[0])&&!r[1]?.signature,r)}
 r=await J({base:'https://localtest.me/'});is('a public name for this computer is not reached',r[0]===409&&r[1].wrong.every(w=>w.state==='no answer'),r);
+r=await J();is('a website that already joined cannot be used to spend our proofs',r[0]===409&&r[1].error==='already',r);
 r=await J({payee:'0xF922AEBeD37f9D240F0DFC782460f09aF6F9ADB6'});is('another person’s wallet on my website is refused before Primus',r[0]===409&&r[1].wrong.length===1&&r[1].wrong[0].name==='mirror-wallet.txt',r);
 r=await J({base:'https://example.org/'});is('a website without the files is told so',r[0]===409&&r[1].wrong.length===9,r);
 r=await J({fund:999});is('unknown fund',r[0]===404,r);r=await post('/api/join','{bad',S);is('broken input',r[0]===400,r);

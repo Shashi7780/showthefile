@@ -18,6 +18,7 @@ From building on BNB testnet with `@primuslabs/zktls-core-sdk` 0.3.9 in December
 | JSON files | A file with a JSON type lost its final line break before it was hashed, so the fingerprint differs from the file |
 | Whole web pages | The path `$` gave a parse error on an HTML page |
 | Quick repeats | "Too many requests" (00000) without a pause. Four seconds between proofs works for us |
+| Processor time | One small proof uses 7 to 10 seconds of processor time in `wasm` mode, close to the whole time it runs. That makes free hosting hard |
 | App secret | The hub showed a secret without its first zero. The kit then failed until we put it back |
 
 **What would help**

@@ -37,7 +37,7 @@ Every claim has a transaction or a test in [EVIDENCE](docs/EVIDENCE.md).
 
 ## Contract (BNB testnet, 97)
 
-[`0x9DdF84Bd3DC6f657538004C6fe35E9b90d3a539A`](https://testnet.bscscan.com/address/0x9DdF84Bd3DC6f657538004C6fe35E9b90d3a539A). No owner, no upgrades, no token, no fee of ours.
+[`0x9DdF84Bd3DC6f657538004C6fe35E9b90d3a539A`](https://testnet.bscscan.com/address/0x9DdF84Bd3DC6f657538004C6fe35E9b90d3a539A). Nobody can change it or take money from it: no admin, no upgrades, no token, no fee of ours. Each fund has its own owner, who chooses its websites.
 
 ## Run it
 
@@ -54,7 +54,7 @@ npm start                # http://localhost:4340
 npm test                 # reads the public test network
 ```
 
-The pages work without any keys, but new proofs need a Primus App ID and secret from the [Primus Developer Hub](https://dev.primuslabs.xyz). To start checks when no page is open, something must send a POST request to `/api/tick?quick` every minute, or run `npm run watch`.
+The pages work without any keys, but new proofs need a Primus App ID and secret from the [Primus Developer Hub](https://dev.primuslabs.xyz). To start checks when no page is open, run `npm run watch` next to the app, on a computer that stays on. A proof takes 7 to 10 seconds of processor time, too much for a small free host.
 
 ## Similar projects
 

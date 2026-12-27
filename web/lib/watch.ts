@@ -25,23 +25,24 @@ async function round(ends: number) {
   const w = new Wallet(key, providers[0]); let state = 'watching';
   for (const id of watched()) {
     const v = await getView(id, 0); if (!v?.files) continue;
-    for (const s of v.sites.filter(s => s.approved)) {
+    const t = v.fund.terms, open = v.sites.filter(s => s.open).map(s => ({ s, piece: s.piece, startedAt: s.startedAt }));
+    const safe = async (site: number, what: () => Promise<void>) => { try { await what(); } catch (e) { did.push({ site, did: 'stopped: ' + (revertName(e) ?? String((e as Error)?.message ?? 'Primus').slice(0, 60)) }); } };
+    // First start everything that is chosen: a draw lasts about 90 seconds. Proving comes after, because it has minutes.
+    for (const s of v.sites.filter(s => s.approved && !s.open && !s.left && s.passed < t.limit)) await safe(s.id, async () => {
+      if (Date.now() / 1000 >= t.endsAt || BigInt(v.fund.left) < BigInt(t.pay)) return;
+      const n = latestDraw(await read(p => p.getBlockNumber())); if (n <= s.lastBlock || !drawOf((await block(n)).hash, s.id, t).yes) return;
+      if (await read(p => p.getBalance(w.address)) < LOW) { state = 'empty'; return; }
+      const m = await push(w, 'start', [s.id, n]); did.push({ site: s.id, did: 'started', tx: m.hash });
+      const e = m.logs.map(l => face.parseLog(l)).find(l => l?.name === 'Started')!; // from our own receipt: other servers may lag
+      open.push({ s, piece: Number(e.args.piece), startedAt: Number(e.args.answerBy) - t.window });
+    });
+    for (const { s, piece, startedAt } of open.sort((x, y) => x.startedAt - y.startedAt)) {
       if (Date.now() > ends) return { did, state };
-      try {
-        const now = Math.floor(Date.now() / 1000), t = v.fund.terms;
-        let { open, piece, startedAt } = s;
-        if (!open) {
-          if (s.left || s.passed >= t.limit || now >= t.endsAt || BigInt(v.fund.left) < BigInt(t.pay)) continue;
-          const n = latestDraw(await read(p => p.getBlockNumber())); if (n <= s.lastBlock) continue;
-          const d = drawOf((await block(n)).hash, s.id, t); if (!d.yes) continue;
-          if (await read(p => p.getBalance(w.address)) < LOW) { state = 'empty'; continue; }
-          const m = await push(w, 'start', [s.id, n]); did.push({ site: s.id, did: 'started', tx: m.hash });
-          const e = m.logs.map(l => face.parseLog(l)).find(l => l?.name === 'Started')!; // from our own receipt: other servers may lag
-          piece = Number(e.args.piece); startedAt = Number(e.args.answerBy) - t.window; open = true;
-        }
+      await safe(s.id, async () => {
+        const now = Date.now() / 1000;
         if (now > startedAt + t.window + SEND_TIME) did.push({ site: s.id, did: 'not proved', tx: (await push(w, 'clear', [s.id])).hash });
-        else if (now <= startedAt + t.window) did.push({ site: s.id, did: 'passed', tx: (await push(w, 'prove', [s.id, await answer(v.fund, { ...s, piece }, v.files)])).hash });
-      } catch (e) { did.push({ site: s.id, did: 'stopped: ' + (revertName(e) ?? String((e as Error)?.message ?? 'Primus').slice(0, 60)) }); }
+        else if (now <= startedAt + t.window) did.push({ site: s.id, did: 'passed', tx: (await push(w, 'prove', [s.id, await answer(v.fund, { ...s, piece }, v.files!)])).hash });
+      });
     }
   }
   return { did, state };

@@ -4,6 +4,10 @@ import { sleep, type Fund, type Site } from './chain.ts';
 import { tree, type Piece } from './set.ts';
 let kit: Promise<any> | undefined, line: Promise<unknown> = Promise.resolve(), waiting = 0, lastEnd = 0;
 export const busy = () => waiting >= 4;
+// One proof takes 7 to 10 seconds of processor time (measured 27 December 2026). Vercel's free plan has 4 hours a month,
+// so there each running copy makes at most 40 a day. PROOFS_PER_DAY changes that. 0 means no limit.
+const MOST = Number(process.env.PROOFS_PER_DAY ?? (process.env.VERCEL ? 40 : 0)); let made: number[] = [];
+export const full = () => { made = made.filter(t => Date.now() - t < 86_400_000); return MOST > 0 && made.length >= MOST; };
 async function start() {
   const id = process.env.PRIMUS_APP_ID, secret = process.env.PRIMUS_APP_SECRET;
   if (!id || !secret) throw new Error('setup');
@@ -18,13 +22,15 @@ export async function prove(url: string, payee: string, tries = 2): Promise<Proo
   waiting++;
   const mine = line.then(async () => {
     for (let i = 1; ; i++) try {
+      if (full()) throw new Error('full');
+      made.push(Date.now());
       await sleep(Math.max(0, lastEnd + 4000 - Date.now()));
       const z = await (kit ??= start().catch(e => { kit = undefined; throw e; }));
       const r = z.generateRequestParams({ url, method: 'GET', header: {}, body: '' }, [{ keyName: 'piece', parseType: 'json', parsePath: '$' }], payee);
       r.setAttMode({ algorithmType: 'proxytls' }); r.setAttConditions([[{ field: 'piece', op: 'SHA256' }]]);
       const a = await z.startAttestation(r, 35_000);
       return { timestampMs: Number(a.timestamp), signature: a.signatures[0] as string, sha256: String(JSON.parse(a.data)['SHA256($)']) };
-    } catch (e) { if (i >= tries || (e as Error)?.message === 'setup') throw e; } finally { lastEnd = Date.now(); }
+    } catch (e) { if (i >= tries || ['setup', 'full'].includes((e as Error)?.message)) throw e; } finally { lastEnd = Date.now(); }
   });
   line = mine.catch(() => {});
   try { return await mine; } finally { waiting--; }

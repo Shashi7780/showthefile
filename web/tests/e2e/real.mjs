@@ -31,7 +31,7 @@ if (what === 'host') {
   await g.getByRole('button', { name: 'Connect Test Wallet' }).click(); await g.getByRole('button', { name: 'Join the fund' }).click(); await g.getByText('You joined.').waitFor({ timeout: 60000 }); check('joined again from the page, with the same wallet', (await fund.sites(await fund.siteAt(ethers.keccak256(ethers.AbiCoder.defaultAbiCoder().encode(['uint256', 'string'], [4, j.base]))))).joinedMs === BigInt(j.timestampMs), p.sent[0].h);
 }
 if (what === 'check') {
-  const [g, p] = await page('/f/1', OTHER); await g.getByText('does not watch this fund').waitFor({ timeout: 30000 }); const c = g.getByRole('button', { name: 'Connect Test Wallet' }); await c.first().click();
+  const [g, p] = await page('/f/1', OTHER); await g.getByText('does not start checks by itself').waitFor({ timeout: 30000 }); const c = g.getByRole('button', { name: 'Connect Test Wallet' }); await c.first().click();
   const s = g.getByRole('button', { name: /^Start the check of/ }).first(); let done = false;
   for (let k = 0; k < 3 && !done; k++) { await s.waitFor({ timeout: 100000 }); await s.click(); const t = await g.getByText(/The payment is credited to its wallet|That draw is over|not possible right now|could not read/).first(); await t.waitFor({ timeout: 100000 }); const x = await t.innerText(); done = /credited/.test(x); console.log(x); }
   check('a visitor started and proved a check with their own wallet', done, p.sent.map(x => x.name + ' ' + x.h).join(' '));
